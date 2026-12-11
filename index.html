@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Music Player</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#10101a;
+  color:white;
+  font-family:Arial,sans-serif;
+  padding:25px;
+}
+.app{
+  max-width:450px;
+  margin:auto;
+  text-align:center;
+}
+h1{color:#b58aff}
+.cover{
+  width:230px;
+  height:230px;
+  border-radius:25px;
+  margin:25px auto;
+  background:linear-gradient(135deg,#6138a5,#16162b);
+  display:grid;
+  place-items:center;
+  font-size:85px;
+  box-shadow:0 10px 35px #0008;
+}
+button,.choose{
+  background:#8655dc;
+  color:white;
+  border:0;
+  padding:13px 20px;
+  border-radius:25px;
+  margin:7px;
+  font-size:16px;
+}
+.controls button{font-size:22px}
+input{max-width:100%}
+#songs{width:100%;margin:20px 0}
+.song{
+  background:#242437;
+  padding:14px;
+  margin:8px 0;
+  border-radius:12px;
+  text-align:left;
+}
+.song.active{border:1px solid #b58aff}
+input[type=range]{width:100%;accent-color:#b58aff}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>🎵 My Music Player</h1>
+<p>Premium Music Experience</p>
+
+<div class="cover">🎧</div>
+
+<h2 id="title">Select Your Song</h2>
+<p id="status">Ready to play</p>
+
+<input type="file" id="files" accept="audio/*" multiple>
+<div id="songs"></div>
+
+<audio id="audio"></audio>
+
+<div class="controls">
+<button onclick="previous()">⏮</button>
+<button onclick="playPause()" id="play">▶</button>
+<button onclick="next()">⏭</button>
+</div>
+
+<p>Progress</p>
+<input type="range" id="progress" min="0" max="100" value="0">
+
+<p>Volume</p>
+<input type="range" id="volume" min="0" max="1" step="0.01" value="1">
+
+</div>
+
+<script>
+const audio=document.getElementById("audio");
+const files=document.getElementById("files");
+const songsBox=document.getElementById("songs");
+const title=document.getElementById("title");
+const play=document.getElementById("play");
+const progress=document.getElementById("progress");
+let playlist=[];
+let current=0;
+
+files.onchange=()=>{
+  playlist=Array.from(files.files);
+  songsBox.innerHTML="";
+  playlist.forEach((song,index)=>{
+    let div=document.createElement("div");
+    div.className="song";
+    div.textContent="🎵 "+song.name;
+    div.onclick=()=>loadSong(index);
+    songsBox.appendChild(div);
+  });
+  if(playlist.length) loadSong(0);
+};
+
+function loadSong(index){
+  current=index;
+  audio.src=URL.createObjectURL(playlist[current]);
+  title.textContent=playlist[current].name;
+  document.querySelectorAll(".song").forEach((el,i)=>{
+    el.classList.toggle("active",i===current);
+  });
+  audio.play();
+  play.textContent="⏸";
+  document.getElementById("status").textContent="Now Playing";
+}
+
+function playPause(){
+  if(!playlist.length){
+    alert("Please select music first");
+    return;
+  }
+  if(audio.paused){
+    audio.play();
+    play.textContent="⏸";
+  }else{
+    audio.pause();
+    play.textContent="▶";
+  }
+}
+
+function next(){
+  if(playlist.length) loadSong((current+1)%playlist.length);
+}
+
+function previous(){
+  if(playlist.length) loadSong((current-1+playlist.length)%playlist.length);
+}
+
+audio.onended=next;
+audio.ontimeupdate=()=>{
+  if(audio.duration){
+    progress.value=audio.currentTime/audio.duration*100;
+  }
+};
+
+progress.oninput=()=>{
+  if(audio.duration){
+    audio.currentTime=progress.value/100*audio.duration;
+  }
+};
+
+document.getElementById("volume").oninput=e=>{
+  audio.volume=e.target.value;
+};
+</script>
+</body>
+</html>
