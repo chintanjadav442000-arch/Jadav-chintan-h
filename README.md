@@ -4,430 +4,454 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Music Player 3.0</title>
+<title>My Music Player 2.0</title>
 
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- padding:20px;
- background:#090914;
- color:white;
+ margin:0;padding:18px;
+ background:#090914;color:white;
  font-family:Arial,sans-serif;
- text-align:center;
 }
-h1{
- color:#c77dff;
- font-size:30px;
-}
-.sub{color:#aaa;margin-bottom:25px}
+.app{max-width:480px;margin:auto}
+h1{text-align:center;color:#c18aff}
+.sub{text-align:center;color:#aaa}
 .card{
- background:#19182b;
- border:1px solid #39334d;
- border-radius:25px;
- padding:22px;
- margin:18px auto;
- max-width:500px;
+ background:#191929;padding:18px;
+ border-radius:20px;margin:18px 0;
+ border:1px solid #39304c;
 }
 .cover{
- width:210px;
- height:210px;
+ width:200px;height:200px;
  margin:15px auto;
- border-radius:30px;
- background:linear-gradient(140deg,#a020f0,#32105b);
- display:grid;
- place-items:center;
+ border-radius:25px;
+ display:grid;place-items:center;
  font-size:85px;
+ background:linear-gradient(140deg,#934be0,#25123f);
 }
+.center{text-align:center}
 button{
- background:#963ee8;
- color:white;
- border:0;
- padding:13px 19px;
- margin:5px;
- border-radius:30px;
- font-size:16px;
+ background:#914fe0;color:white;
+ border:0;border-radius:25px;
+ padding:13px 18px;margin:5px;
+ font-size:15px;
 }
-button:active{background:#c77dff}
-input[type=file]{
- max-width:100%;
- margin:15px 0;
+.secondary{background:#393449}
+input{accent-color:#bd83ff}
+input[type=range]{width:100%}
+#file{width:100%;margin:15px 0}
+.row{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:8px;
 }
-input[type=range]{width:100%;accent-color:#c77dff}
 .song{
- background:#28243c;
- padding:12px;
- margin:7px 0;
- border-radius:12px;
- text-align:left;
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:5px;
+ padding:13px;background:#29263b;
+ border-radius:12px;margin:8px 0;
+ overflow-wrap:anywhere;
 }
-.song button{padding:8px 12px}
-.active{border:1px solid #c77dff}
-.band{margin:16px 0}
-.band label{display:block;margin-bottom:5px}
-.small{color:#aaa;font-size:13px}
+.song.active{border:1px solid #c18aff}
+.band{margin:17px 0}
+.band label{
+ display:flex;justify-content:space-between;
+ margin-bottom:8px;
+}
+.small{font-size:12px;color:#aaa}
 </style>
 </head>
 
 <body>
+<div class="app">
 
 <h1>🎧 MY MUSIC PLAYER</h1>
-<div class="sub">STUDIO AUDIOPHILE EDITION 3.0</div>
+<p class="sub">STUDIO AUDIOPHILE EDITION 2.0</p>
 
-<div class="card">
+<div class="card center">
 
-<div class="cover">♫</div>
+<div class="cover">🎵</div>
 
-<h2 id="songName">Select Your Song</h2>
-<p id="status">Ready to play</p>
+<h2 id="title">Select Your Song</h2>
+<p id="status" class="small">Ready to play</p>
 
-<input type="file" id="files" accept="audio/*" multiple>
+<input id="file" type="file" accept="audio/*" multiple>
 
-<div class="small">
- <span id="current">0:00</span>
- <span style="float:right" id="duration">0:00</span>
+<div class="row">
+<span id="currentTime">0:00</span>
+<span id="duration">0:00</span>
 </div>
 
-<input type="range" id="progress" min="0" max="100" value="0">
+<input id="seek" type="range" min="0" max="100" value="0">
 
 <div>
 <button onclick="previous()">⏮</button>
-<button onclick="playPause()" id="playBtn">▶ PLAY</button>
+<button onclick="playPause()" id="play">▶ PLAY</button>
 <button onclick="next()">⏭</button>
 </div>
 
-<h3>Volume</h3>
-<input type="range" id="volume" min="0" max="100" value="80">
+<p>Volume</p>
+<input id="volume" type="range" min="0" max="1" step="0.01" value="0.8">
 
 </div>
 
 <div class="card">
-<h2>🎵 Playlist</h2>
-<div id="playlist">No songs selected</div>
+
+<div class="row">
+<h3>🎚 Studio Equalizer</h3>
+<button class="secondary" onclick="resetEQ()">RESET</button>
 </div>
 
-<div class="card">
-<h2>🎚️ Studio Equalizer</h2>
+<button onclick="toggleEQ()" id="eqButton">EQ ON</button>
 
-<button onclick="toggleEQ()" id="eqBtn">EQ ON</button>
-<button onclick="resetEQ()">RESET</button>
+<p class="small">Frequency control: -6 dB to +6 dB</p>
 
 <div id="bands"></div>
 
-<h3>Audio Presets</h3>
-<button onclick="preset('flat')">Flat</button>
-<button onclick="preset('bass')">Deep Bass</button>
-<button onclick="preset('studio')">Studio</button>
-<button onclick="preset('vocal')">Vocal</button>
-<button onclick="preset('detail')">Detail</button>
-
 </div>
 
 <div class="card">
-<h2>🔊 Bass Boost</h2>
-<input type="range" id="bass" min="0" max="10" value="0">
-<p id="bassValue">0</p>
+<h3>🎵 My Playlist</h3>
+<div id="playlist">
+<p class="small">Select your music files.</p>
+</div>
+</div>
 
-<h2>✨ Treble Detail</h2>
-<input type="range" id="treble" min="0" max="10" value="0">
-<p id="trebleValue">0</p>
-
-<h2>🎧 Stereo Balance</h2>
-<input type="range" id="balance" min="-100" max="100" value="0">
-<p id="balanceValue">Center</p>
+<div class="card">
+<h3>Audio Information</h3>
+<p id="info" class="small">No song selected.</p>
+<p class="small">Original audio quality depends on your music file and playback device.</p>
+</div>
 
 </div>
 
 <audio id="audio" preload="metadata"></audio>
 
 <script>
+
 const audio=document.getElementById("audio");
-const files=document.getElementById("files");
+const fileInput=document.getElementById("file");
 
 let songs=[];
-let index=0;
+let current=0;
 let audioContext=null;
 let source=null;
 let filters=[];
-let bassFilter=null;
-let trebleFilter=null;
-let volumeNode=null;
-let panner=null;
 let eqEnabled=true;
 
 const frequencies=[
-31,62,125,250,500,
-1000,2000,4000,8000,16000
+31,62,125,250,500,1000,2000,4000,8000,16000
 ];
 
-const presets={
-flat:[0,0,0,0,0,0,0,0,0,0],
-bass:[4,5,4,2,0,0,0,1,1,1],
-studio:[2,2,1,0,0,1,2,2,1,0],
-vocal:[0,0,-1,-2,1,3,3,2,1,0],
-detail:[0,0,0,0,0,1,3,4,3,2]
-};
+function createAudioEngine(){
 
-function makeBands(){
- const box=document.getElementById("bands");
-
- frequencies.forEach((f,i)=>{
- const div=document.createElement("div");
- div.className="band";
- div.innerHTML=`
- <label>${f>=1000?f/1000+" kHz":f+" Hz"}
- <span id="v${i}">0 dB</span></label>
- <input type="range" min="-6" max="6" step="1"
- value="0" id="b${i}">
- `;
- box.appendChild(div);
-
- div.querySelector("input").addEventListener("input",e=>{
- if(filters[i]){
- filters[i].gain.value=eqEnabled?Number(e.target.value):0;
- }
- document.getElementById("v"+i).textContent=e.target.value+" dB";
- });
- });
-}
-makeBands();
-
-async function setupAudio(){
- if(audioContext)return;
+ if(audioContext)return true;
 
  const AC=window.AudioContext||window.webkitAudioContext;
+
  if(!AC){
- alert("Web Audio is not supported in this browser.");
- return;
+  alert("Audio processing is not supported.");
+  return false;
  }
 
- audioContext=new AC();
+ try{
 
- source=audioContext.createMediaElementSource(audio);
+  audioContext=new AC();
+  source=audioContext.createMediaElementSource(audio);
 
- frequencies.forEach((f,i)=>{
- let filter=audioContext.createBiquadFilter();
- filter.type="peaking";
- filter.frequency.value=f;
- filter.Q.value=1.1;
- filters.push(filter);
+  let previous=source;
+
+  frequencies.forEach(freq=>{
+
+   const filter=audioContext.createBiquadFilter();
+
+   filter.type="peaking";
+   filter.frequency.value=freq;
+   filter.Q.value=1;
+   filter.gain.value=0;
+
+   filters.push(filter);
+
+   previous.connect(filter);
+   previous=filter;
+
+  });
+
+  previous.connect(audioContext.destination);
+  return true;
+
+ }catch(e){
+
+  alert("Audio engine error: "+e.message);
+  return false;
+
+ }
+}
+
+function createBands(){
+
+ const box=document.getElementById("bands");
+
+ frequencies.forEach((freq,i)=>{
+
+  const div=document.createElement("div");
+  div.className="band";
+
+  const label=document.createElement("label");
+
+  const name=document.createElement("span");
+  name.textContent=freq>=1000?
+  (freq/1000)+" kHz":freq+" Hz";
+
+  const value=document.createElement("span");
+  value.textContent="0 dB";
+  value.id="value"+i;
+
+  label.append(name,value);
+
+  const slider=document.createElement("input");
+  slider.type="range";
+  slider.min="-6";
+  slider.max="6";
+  slider.step="0.5";
+  slider.value="0";
+
+  slider.oninput=()=>{
+
+   value.textContent=slider.value+" dB";
+
+   if(audioContext){
+
+    filters[i].gain.setTargetAtTime(
+     eqEnabled?Number(slider.value):0,
+     audioContext.currentTime,
+     0.03
+    );
+
+   }
+
+  };
+
+  div.append(label,slider);
+  box.append(div);
+
  });
 
- bassFilter=audioContext.createBiquadFilter();
- bassFilter.type="lowshelf";
- bassFilter.frequency.value=100;
-
- trebleFilter=audioContext.createBiquadFilter();
- trebleFilter.type="highshelf";
- trebleFilter.frequency.value=6000;
-
- volumeNode=audioContext.createGain();
-
- panner=audioContext.createStereoPanner();
-
- source.connect(filters[0]);
-
- for(let i=0;i<filters.length-1;i++){
- filters[i].connect(filters[i+1]);
- }
-
- filters[9].connect(bassFilter);
- bassFilter.connect(trebleFilter);
- trebleFilter.connect(panner);
- panner.connect(volumeNode);
- volumeNode.connect(audioContext.destination);
-
- setVolume();
- setBass();
- setTreble();
- setBalance();
 }
 
-files.addEventListener("change",e=>{
- songs=Array.from(e.target.files).filter(f=>
- f.type.startsWith("audio/")
- );
- index=0;
- showPlaylist();
+function resetEQ(){
+
+ document.querySelectorAll(".band input")
+ .forEach(slider=>{
+  slider.value=0;
+  slider.dispatchEvent(new Event("input"));
+ });
+
+}
+
+function toggleEQ(){
+
+ eqEnabled=!eqEnabled;
+
+ document.getElementById("eqButton").textContent=
+ eqEnabled?"EQ ON":"EQ BYPASS";
+
+ filters.forEach((filter,i)=>{
+
+  const slider=document.querySelectorAll(".band input")[i];
+
+  if(audioContext){
+
+   filter.gain.setTargetAtTime(
+    eqEnabled?Number(slider.value):0,
+    audioContext.currentTime,
+    0.03
+   );
+
+  }
+
+ });
+
+}
+
+function timeFormat(t){
+
+ if(!Number.isFinite(t))return "0:00";
+
+ return Math.floor(t/60)+":"+
+ String(Math.floor(t%60)).padStart(2,"0");
+
+}
+
+fileInput.onchange=()=>{
+
+ songs.forEach(s=>URL.revokeObjectURL(s.url));
+
+ songs=Array.from(fileInput.files).map(file=>({
+  file:file,
+  url:URL.createObjectURL(file)
+ }));
+
+ current=0;
+ renderPlaylist();
+
  if(songs.length)loadSong(0);
-});
 
-function loadSong(i){
- if(!songs.length)return;
+};
 
- index=(i+songs.length)%songs.length;
+function renderPlaylist(){
 
- audio.pause();
- audio.src=URL.createObjectURL(songs[index]);
- audio.load();
-
- document.getElementById("songName").textContent=songs[index].name;
- document.getElementById("status").textContent="Song Ready";
- showPlaylist();
-}
-
-async function playPause(){
- if(!songs.length){
- alert("Please select music files first");
- return;
- }
-
- await setupAudio();
- if(!audioContext)return;
- if(audioContext.state==="suspended")await audioContext.resume();
-
- if(audio.paused){
- try{
- await audio.play();
- document.getElementById("playBtn").textContent="⏸ PAUSE";
- document.getElementById("status").textContent="Now Playing";
- }catch(e){
- document.getElementById("status").textContent="Unable to play this file";
- }
- }else{
- audio.pause();
- document.getElementById("playBtn").textContent="▶ PLAY";
- document.getElementById("status").textContent="Paused";
- }
-}
-
-function next(){
- if(!songs.length)return;
- loadSong(index+1);
- playPause();
-}
-
-function previous(){
- if(!songs.length)return;
- if(audio.currentTime>3){
- audio.currentTime=0;
- }else{
- loadSong(index-1);
- playPause();
- }
-}
-
-function showPlaylist(){
  const box=document.getElementById("playlist");
  box.innerHTML="";
 
  songs.forEach((song,i)=>{
- const div=document.createElement("div");
- div.className="song"+(i===index?" active":"");
 
- const name=document.createElement("span");
- name.textContent=(i+1)+". "+song.name;
+  const div=document.createElement("div");
 
- const btn=document.createElement("button");
- btn.textContent="PLAY";
- btn.onclick=()=>{
- loadSong(i);
- playPause();
- };
+  div.className="song"+(i===current?" active":"");
+  div.textContent="🎵 "+song.file.name;
 
- div.append(name,btn);
- box.appendChild(div);
+  div.onclick=()=>loadSong(i);
+
+  box.append(div);
+
  });
+
 }
 
-audio.addEventListener("ended",()=>{
- if(index<songs.length-1){
- loadSong(index+1);
- playPause();
+async function loadSong(i){
+
+ if(!songs.length)return;
+ if(!createAudioEngine())return;
+
+ current=i;
+
+ audio.src=songs[i].url;
+
+ document.getElementById("title").textContent=
+ songs[i].file.name;
+
+ document.getElementById("status").textContent=
+ "Loading song...";
+
+ document.getElementById("info").textContent=
+ "File: "+songs[i].file.name+
+ " | Size: "+(songs[i].file.size/1048576).toFixed(2)+" MB";
+
+ renderPlaylist();
+
+ await audioContext.resume();
+
+ try{
+
+  await audio.play();
+
+  document.getElementById("play").textContent="⏸ PAUSE";
+  document.getElementById("status").textContent="Now Playing";
+
+ }catch(e){
+
+  document.getElementById("play").textContent="▶ PLAY";
+  document.getElementById("status").textContent="Press Play";
+
+ }
+
+}
+
+async function playPause(){
+
+ if(!songs.length){
+  alert("Please select a song first.");
+  return;
+ }
+
+ if(!createAudioEngine())return;
+
+ await audioContext.resume();
+
+ if(audio.paused){
+
+  try{
+   await audio.play();
+   document.getElementById("play").textContent="⏸ PAUSE";
+  }catch(e){
+   alert("Unable to play this audio file.");
+  }
+
  }else{
- document.getElementById("playBtn").textContent="▶ PLAY";
- }
-});
 
-audio.addEventListener("timeupdate",()=>{
- if(audio.duration){
- document.getElementById("progress").value=
- audio.currentTime/audio.duration*100;
+  audio.pause();
+  document.getElementById("play").textContent="▶ PLAY";
+
  }
- document.getElementById("current").textContent=
- formatTime(audio.currentTime);
+
+}
+
+function next(){
+
+ if(songs.length)loadSong((current+1)%songs.length);
+
+}
+
+function previous(){
+
+ if(songs.length)loadSong((current-1+songs.length)%songs.length);
+
+}
+
+audio.onended=next;
+
+audio.ontimeupdate=()=>{
+
+ document.getElementById("currentTime").textContent=
+ timeFormat(audio.currentTime);
+
  document.getElementById("duration").textContent=
- formatTime(audio.duration);
-});
+ timeFormat(audio.duration);
 
-function formatTime(t){
- if(!Number.isFinite(t))return "0:00";
- let m=Math.floor(t/60);
- let s=Math.floor(t%60);
- return m+":"+String(s).padStart(2,"0");
-}
+ if(Number.isFinite(audio.duration)&&audio.duration>0){
 
-document.getElementById("progress").addEventListener("input",e=>{
- if(audio.duration){
- audio.currentTime=e.target.value/100*audio.duration;
+  document.getElementById("seek").value=
+  audio.currentTime/audio.duration*100;
+
  }
-});
 
-document.getElementById("volume").addEventListener("input",setVolume);
+};
 
-function setVolume(){
- let v=Number(document.getElementById("volume").value)/100;
- if(volumeNode)volumeNode.gain.value=v;
- audio.volume=v;
-}
+audio.onloadedmetadata=()=>{
 
-document.getElementById("bass").addEventListener("input",setBass);
-function setBass(){
- let v=Number(document.getElementById("bass").value);
- if(bassFilter)bassFilter.gain.value=v;
- document.getElementById("bassValue").textContent=v+" dB";
-}
+ document.getElementById("duration").textContent=
+ timeFormat(audio.duration);
 
-document.getElementById("treble").addEventListener("input",setTreble);
-function setTreble(){
- let v=Number(document.getElementById("treble").value);
- if(trebleFilter)trebleFilter.gain.value=v;
- document.getElementById("trebleValue").textContent=v+" dB";
-}
+};
 
-document.getElementById("balance").addEventListener("input",setBalance);
-function setBalance(){
- let v=Number(document.getElementById("balance").value)/100;
- if(panner)panner.pan.value=v;
- document.getElementById("balanceValue").textContent=
- v===0?"Center":v<0?"Left":"Right";
-}
+audio.onplay=()=>{
+ document.getElementById("status").textContent="Now Playing";
+ document.getElementById("play").textContent="⏸ PAUSE";
+};
 
-function toggleEQ(){
- eqEnabled=!eqEnabled;
- filters.forEach((f,i)=>{
- f.gain.value=eqEnabled?
- Number(document.getElementById("b"+i).value):0;
- });
- document.getElementById("eqBtn").textContent=
- eqEnabled?"EQ ON":"EQ OFF";
-}
+audio.onpause=()=>{
+ document.getElementById("play").textContent="▶ PLAY";
+};
 
-function resetEQ(){
- frequencies.forEach((f,i)=>{
- document.getElementById("b"+i).value=0;
- document.getElementById("v"+i).textContent="0 dB";
- if(filters[i])filters[i].gain.value=0;
- });
- document.getElementById("bass").value=0;
- document.getElementById("treble").value=0;
- setBass();
- setTreble();
-}
+document.getElementById("seek").oninput=e=>{
 
-function preset(name){
- const values=presets[name];
- values.forEach((v,i)=>{
- document.getElementById("b"+i).value=v;
- document.getElementById("v"+i).textContent=v+" dB";
- if(filters[i])filters[i].gain.value=eqEnabled?v:0;
- });
-}
+ if(Number.isFinite(audio.duration)){
+
+  audio.currentTime=audio.duration*Number(e.target.value)/100;
+
+ }
+
+};
+
+document.getElementById("volume").oninput=e=>{
+
+ audio.volume=Number(e.target.value);
+
+};
+
+audio.volume=0.8;
+
+createBands();
 
 </script>
+
 </body>
 </html>
